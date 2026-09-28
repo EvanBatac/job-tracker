@@ -1,0 +1,71 @@
+import pool from "../config/db.js";
+export const createApplication = async (req, res) => {
+  try {
+    const {
+      company,
+      position,
+      status,
+      salary_min,
+      salary_max,
+      work_setup,
+      source,
+      job_url,
+      date_applied,
+      notes,
+    } = req.body;
+    if (!company || !position) {
+      return res.status(400).json({
+        success: false,
+        message: "Company and position are required",
+      });
+    }
+    const [result] = await pool.query(
+      `INSERT INTO applications
+        (user_id, company, position, status, salary_min, salary_max,
+         work_setup, source, job_url, date_applied, notes)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        req.user.id,
+        company,
+        position,
+        status ?? "wishlist",
+        salary_min ?? null,
+        salary_max ?? null,
+        work_setup ?? null,
+        source ?? null,
+        job_url ?? null,
+        date_applied ?? null,
+        notes ?? null,
+      ],
+    );
+    res.status(201).json({
+      success: true,
+      message: "Application created",
+      id: result.insertId,
+    });
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+export const getApplications = async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      "SELECT * FROM applications WHERE user_id = ? ORDER BY created_at DESC",
+      [req.user.id],
+    );
+    res.status(200).json({
+      success: true,
+      data: rows,
+    });
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};

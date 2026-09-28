@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import "dotenv/config";
 import authRoute from "./routes/authRoute.js";
+import applicationRoute from "./routes/applicationRoute.js";
 
 const app = express();
 
@@ -16,6 +17,7 @@ app.get("/api/health", (req, res) => {
   });
 });
 app.use("/api/auth", authRoute);
+app.use("/api/applications", applicationRoute);
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
 });
