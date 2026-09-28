@@ -1,8 +1,7 @@
 import express from "express";
 import cors from "cors";
 import "dotenv/config";
-import pool from "./config/db.js";
-
+import authRoute from "./routes/authRoute.js";
 
 const app = express();
 
@@ -16,7 +15,7 @@ app.get("/api/health", (req, res) => {
     status: "ok",
   });
 });
-
+app.use("/api/auth", authRoute);
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
 });
