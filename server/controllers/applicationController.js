@@ -69,3 +69,85 @@ export const getApplications = async (req, res) => {
     });
   }
 };
+export const updateApplication = async (req, res) => {
+  try {
+    const id = req.params.id;
+    const {
+      company,
+      position,
+      status,
+      salary_min,
+      salary_max,
+      work_setup,
+      source,
+      job_url,
+      date_applied,
+      notes,
+    } = req.body;
+    if (!company || !position) {
+      return res.status(400).json({
+        success: false,
+        message: "Company and position are required",
+      });
+    }
+    const [result] = await pool.query(
+      "UPDATE applications SET company = ?, position = ?, status = ?, salary_min = ?, salary_max = ?, work_setup = ?, source = ?, job_url = ?, date_applied = ?, notes = ? WHERE id = ? AND user_id = ?",
+      [
+        company,
+        position,
+        status ?? "wishlist",
+        salary_min ?? null,
+        salary_max ?? null,
+        work_setup ?? null,
+        source ?? null,
+        job_url ?? null,
+        date_applied ?? null,
+        notes ?? null,
+        id,
+        req.user.id,
+      ],
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Application not found",
+      });
+    }
+    res.status(200).json({
+      success: true,
+      message: "Application updated",
+    });
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
+export const deleteApplication = async (req, res) => {
+  try {
+    const id = req.params.id;
+
+    const [result] = await pool.query(
+      "DELETE FROM applications WHERE id = ? AND user_id = ?",
+      [id, req.user.id],
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Application not found",
+      });
+    }
+    res.status(200).json({
+      success: true,
+      message: "Application deleted successfully",
+    });
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
