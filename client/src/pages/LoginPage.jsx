@@ -27,7 +27,6 @@ export default function LoginPage() {
       });
       login(res.token, res.user);
       navigate("/");
-  
     } catch (err) {
       setError(err.message);
     } finally {
@@ -161,9 +160,17 @@ export default function LoginPage() {
               </button>
             </div>
 
-            {error && <p className="form-error" role="alert">{error}</p>}
+            {error && (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            )}
 
-            <button className="submit-button" type="submit" disabled={submitting}>
+            <button
+              className="submit-button"
+              type="submit"
+              disabled={submitting}
+            >
               Sign in <span aria-hidden="true">→</span>
             </button>
           </form>
