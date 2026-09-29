@@ -125,6 +125,46 @@ export const updateApplication = async (req, res) => {
     });
   }
 };
+export const updateStatus = async (req, res) => {
+  try {
+    const id = req.params.id;
+    const { status } = req.body;
+
+    const allowedStatus = [
+      "wishlist",
+      "applied",
+      "interview",
+      "offer",
+      "rejected",
+    ];
+    if (!status || !allowedStatus.includes(status)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid status",
+      });
+    }
+    const [result] = await pool.query(
+      "UPDATE applications SET status = ? WHERE id = ? AND user_id = ?",
+      [status, id, req.user.id],
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Application not found",
+      });
+    }
+    res.status(200).json({
+      success: true,
+      message: "Status updated",
+    });
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).json({
+      success: false,
+      message: "Internal server error",
+    });
+  }
+};
 export const deleteApplication = async (req, res) => {
   try {
     const id = req.params.id;

@@ -4,6 +4,7 @@ import {
   getApplications,
   updateApplication,
   deleteApplication,
+  updateStatus,
 } from "../controllers/applicationController.js";
 import protect from "../middleware/authMiddleware.js";
 
@@ -14,6 +15,7 @@ router.use(protect);
 router.post("/", createApplication);
 router.get("/", getApplications);
 router.put("/:id", updateApplication);
+router.patch("/:id/status", updateStatus);
 router.delete("/:id", deleteApplication);
 
 export default router;
