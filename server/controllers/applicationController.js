@@ -1,5 +1,5 @@
 import pool from "../config/db.js";
-export const createApplication = async (req, res) => {
+export const createApplication = async (req, res, next) => {
   try {
     const {
       company,
@@ -44,14 +44,10 @@ export const createApplication = async (req, res) => {
       id: result.insertId,
     });
   } catch (error) {
-    console.error(error.message);
-    res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    next(error);
   }
 };
-export const getApplications = async (req, res) => {
+export const getApplications = async (req, res, next) => {
   try {
     const [rows] = await pool.query(
       "SELECT * FROM applications WHERE user_id = ? ORDER BY created_at DESC",
@@ -62,14 +58,10 @@ export const getApplications = async (req, res) => {
       data: rows,
     });
   } catch (error) {
-    console.error(error.message);
-    res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    next(error);
   }
 };
-export const updateApplication = async (req, res) => {
+export const updateApplication = async (req, res, next) => {
   try {
     const id = req.params.id;
     const {
@@ -118,14 +110,10 @@ export const updateApplication = async (req, res) => {
       message: "Application updated",
     });
   } catch (error) {
-    console.error(error.message);
-    res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    next(error);
   }
 };
-export const updateStatus = async (req, res) => {
+export const updateStatus = async (req, res, next) => {
   try {
     const id = req.params.id;
     const { status } = req.body;
@@ -158,14 +146,10 @@ export const updateStatus = async (req, res) => {
       message: "Status updated",
     });
   } catch (error) {
-    console.error(error.message);
-    res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    next(error);
   }
 };
-export const deleteApplication = async (req, res) => {
+export const deleteApplication = async (req, res, next) => {
   try {
     const id = req.params.id;
 
@@ -184,10 +168,6 @@ export const deleteApplication = async (req, res) => {
       message: "Application deleted successfully",
     });
   } catch (error) {
-    console.error(error.message);
-    res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    next(error);
   }
 };

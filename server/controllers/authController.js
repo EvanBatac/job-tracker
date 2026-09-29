@@ -38,14 +38,10 @@ export const register = async (req, res, next) => {
       message: "User successfully registered",
     });
   } catch (error) {
-    console.log(error.message);
-    res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    next(error);
   }
 };
-export const login = async (req, res) => {
+export const login = async (req, res, next) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) {
@@ -86,14 +82,10 @@ export const login = async (req, res) => {
       });
     }
   } catch (error) {
-    console.log(error.message);
-    res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    next(error);
   }
 };
-export const getMe = async (req, res) => {
+export const getMe = async (req, res, next) => {
   try {
     const [rows] = await pool.query(
       "SELECT id, name, email FROM users WHERE id = ?",
@@ -112,10 +104,6 @@ export const getMe = async (req, res) => {
       data: rows[0],
     });
   } catch (error) {
-    console.log(error.message);
-    res.status(500).json({
-      success: false,
-      message: "Internal server error",
-    });
+    next(error);
   }
 };
