@@ -1,7 +1,6 @@
-/* eslint-disable react-refresh/only-export-components */
-import { createContext, useState, useContext, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { api } from "../api/client.js";
-const AuthContext = createContext();
+import { AuthContext } from "./AuthContext.js";
 
 export function AuthProvider({ children }) {
   const [token, setToken] = useState(localStorage.getItem("token"));
@@ -9,45 +8,59 @@ export function AuthProvider({ children }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    let cancelled = false;
+
     async function loadUser() {
       if (!token) {
-        setIsLoading(false);
+        if (!cancelled) {
+          setUser(null);
+          setIsLoading(false);
+        }
         return;
       }
+
+      setIsLoading(true);
       try {
         const res = await api("/api/auth/me");
 
-        setUser(res.data);
+        if (!cancelled) {
+          setUser(res.data);
+        }
       } catch {
-        logout();
+        if (!cancelled) {
+          localStorage.removeItem("token");
+          setToken(null);
+          setUser(null);
+        }
       } finally {
-        setIsLoading(false);
+        if (!cancelled) {
+          setIsLoading(false);
+        }
       }
     }
+
     loadUser();
-  }, []);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [token]);
+
   function login(newToken, userData) {
     localStorage.setItem("token", newToken);
     setToken(newToken);
     setUser(userData);
   }
+
   function logout() {
     localStorage.removeItem("token");
     setToken(null);
     setUser(null);
   }
+
   return (
     <AuthContext.Provider value={{ token, user, isLoading, login, logout }}>
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-
-  if (context === undefined) {
-    throw new Error("useAuth must be used inside an AuthProvider");
-  }
-  return context;
 }
