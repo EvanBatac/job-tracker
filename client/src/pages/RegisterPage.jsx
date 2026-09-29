@@ -132,7 +132,7 @@ export default function RegisterPage() {
       });
       if (res.token) {
         login(res.token, res.user);
-        navigate("/");
+        navigate("/dashboard");
       } else {
         setError("Registration succeeded, but no session token was returned. Please sign in.");
       }

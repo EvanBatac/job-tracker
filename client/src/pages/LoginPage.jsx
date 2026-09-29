@@ -26,7 +26,7 @@ export default function LoginPage() {
         body: { email, password },
       });
       login(res.token, res.user);
-      navigate("/");
+      navigate("/dashboard");
     } catch (err) {
       setError(err.message);
     } finally {
