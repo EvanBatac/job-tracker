@@ -33,9 +33,19 @@ export const register = async (req, res, next) => {
       "INSERT INTO users (name, email, password_hash) VALUES (? ,?, ?)",
       [name, email, hashed],
     );
+    const token = jwt.sign({ id: result.insertId }, process.env.JWT_SECRET, {
+      expiresIn: process.env.JWT_EXPIRES_IN,
+    });
+
     res.status(201).json({
       success: true,
       message: "User successfully registered",
+      token,
+      user: {
+        id: result.insertId,
+        name,
+        email,
+      },
     });
   } catch (error) {
     next(error);
