@@ -220,7 +220,7 @@ export default function ApplicationForm({
 
       <div className="form-actions">
       <button className="form-submit" disabled={submitting} type="submit">
-        {editingApplication ? "Save Changes" : "Add Application"}
+        {submitting ? "Saving..." : editingApplication ? "Save Changes" : "Add Application"}
       </button>
 
       {editingApplication && (
