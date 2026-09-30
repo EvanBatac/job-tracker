@@ -38,10 +38,15 @@ export const createApplication = async (req, res, next) => {
         notes ?? null,
       ],
     );
+    const [rows] = await pool.query(
+      "SELECT * FROM applications WHERE id = ? AND user_id = ?",
+      [result.insertId, req.user.id],
+    );
     res.status(201).json({
       success: true,
       message: "Application created",
       id: result.insertId,
+      data: rows[0],
     });
   } catch (error) {
     next(error);
@@ -105,9 +110,14 @@ export const updateApplication = async (req, res, next) => {
         message: "Application not found",
       });
     }
+    const [rows] = await pool.query(
+      "SELECT * FROM applications WHERE id = ? and user_id = ?",
+      [id, req.user.id],
+    );
     res.status(200).json({
       success: true,
       message: "Application updated",
+      data: rows[0],
     });
   } catch (error) {
     next(error);
