@@ -65,7 +65,16 @@ function FieldIcon({ type }) {
   );
 }
 
-function PasswordField({ id, label, placeholder, value, onChange }) {
+function PasswordField({
+  id,
+  label,
+  placeholder,
+  value,
+  onChange,
+  type,
+  showPassword,
+  onToggle,
+}) {
   return (
     <div className="register-field">
       <label htmlFor={id}>{label}</label>
@@ -74,7 +83,7 @@ function PasswordField({ id, label, placeholder, value, onChange }) {
         <input
           id={id}
           name={id}
-          type="password"
+          type={type}
           placeholder={placeholder}
           autoComplete="new-password"
           value={value}
@@ -83,7 +92,9 @@ function PasswordField({ id, label, placeholder, value, onChange }) {
         <button
           className="password-toggle"
           type="button"
-          aria-label={`Show ${label.toLowerCase()}`}
+          aria-label={`${showPassword ? "Hide" : "Show"} ${label.toLowerCase()}`}
+          title={`${showPassword ? "Hide" : "Show"} ${label.toLowerCase()}`}
+          onClick={onToggle}
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
             <path
@@ -109,7 +120,9 @@ export default function RegisterPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -226,6 +239,9 @@ export default function RegisterPage() {
               label="Password"
               placeholder="Create a password"
               value={password}
+              type={showPassword ? "text" : "password"}
+              showPassword={showPassword}
+              onToggle={() => setShowPassword((prev) => !prev)}
               onChange={(e) => setPassword(e.target.value)}
             />
             <PasswordField
@@ -233,6 +249,9 @@ export default function RegisterPage() {
               label="Confirm password"
               placeholder="Repeat your password"
               value={confirmPassword}
+              type={showConfirmPassword ? "text" : "password"}
+              showPassword={showConfirmPassword}
+              onToggle={() => setShowConfirmPassword((prev) => !prev)}
               onChange={(e) => setConfirmPassword(e.target.value)}
             />
 

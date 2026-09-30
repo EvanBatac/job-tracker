@@ -5,6 +5,7 @@ import { useNavigate, Link } from "react-router-dom";
 export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const { login } = useAuth();
@@ -134,7 +135,7 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 id="password"
                 name="password"
-                type="password"
+                type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
                 autoComplete="current-password"
               />
@@ -142,6 +143,8 @@ export default function LoginPage() {
                 className="password-toggle"
                 type="button"
                 aria-label="Show password"
+                title={showPassword ? "hide password" : "show password"}
+                onClick={() => setShowPassword((prev) => !prev)}
               >
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none">
                   <path
