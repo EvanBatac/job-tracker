@@ -23,7 +23,10 @@ function getFormData(application) {
     status: application.status ?? "wishlist",
     salary_min: application.salary_min ?? "",
     salary_max: application.salary_max ?? "",
-    work_setup: application.work_setup ?? "",
+    work_setup:
+      application.work_setup === "remote"
+        ? "wfh"
+        : application.work_setup ?? "",
     source: application.source ?? "",
     job_url: application.job_url ?? "",
     date_applied: application.date_applied
@@ -90,8 +93,11 @@ export default function ApplicationForm({
     }
   }
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="application-form" onSubmit={handleSubmit}>
+      <div className="form-field">
+        <label htmlFor="company">Company</label>
       <input
+        id="company"
         type="text"
         name="company"
         placeholder="Company"
@@ -99,8 +105,12 @@ export default function ApplicationForm({
         onChange={handleChange}
         required
       />
+      </div>
 
+      <div className="form-field">
+        <label htmlFor="position">Position</label>
       <input
+        id="position"
         type="text"
         name="position"
         placeholder="Position"
@@ -108,7 +118,10 @@ export default function ApplicationForm({
         onChange={handleChange}
         required
       />
+      </div>
 
+      <div className="form-field">
+        <label htmlFor="status">Status</label>
       <select name="status" value={formData.status} onChange={handleChange}>
         <option value="wishlist">Wishlist</option>
         <option value="applied">Applied</option>
@@ -116,73 +129,106 @@ export default function ApplicationForm({
         <option value="offer">Offer</option>
         <option value="rejected">Rejected</option>
       </select>
+      </div>
 
+      <div className="form-grid">
+      <div className="form-field">
+        <label htmlFor="salary_min">Minimum salary</label>
       <input
+        id="salary_min"
         type="number"
         name="salary_min"
         placeholder="Minimum salary"
         value={formData.salary_min}
         onChange={handleChange}
       />
+      </div>
 
+      <div className="form-field">
+        <label htmlFor="salary_max">Maximum salary</label>
       <input
+        id="salary_max"
         type="number"
         name="salary_max"
         placeholder="Maximum salary"
         value={formData.salary_max}
         onChange={handleChange}
       />
+      </div>
+      </div>
 
+      <div className="form-field">
+        <label htmlFor="work_setup">Work setup</label>
       <select
+        id="work_setup"
         name="work_setup"
         value={formData.work_setup}
         onChange={handleChange}
       >
         <option value="">Select work setup</option>
-        <option value="remote">Remote</option>
+        <option value="wfh">Remote / WFH</option>
         <option value="hybrid">Hybrid</option>
         <option value="onsite">Onsite</option>
       </select>
+      </div>
 
+      <div className="form-field">
+        <label htmlFor="source">Source</label>
       <input
+        id="source"
         type="text"
         name="source"
         placeholder="Source"
         value={formData.source}
         onChange={handleChange}
       />
+      </div>
 
+      <div className="form-field">
+        <label htmlFor="job_url">Job posting URL</label>
       <input
+        id="job_url"
         type="url"
         name="job_url"
         placeholder="Job URL"
         value={formData.job_url}
         onChange={handleChange}
       />
+      </div>
 
+      <div className="form-field">
+        <label htmlFor="date_applied">Date applied</label>
       <input
+        id="date_applied"
         type="date"
         name="date_applied"
         value={formData.date_applied}
         onChange={handleChange}
       />
+      </div>
 
+      <div className="form-field">
+        <label htmlFor="notes">Notes</label>
       <textarea
+        id="notes"
         name="notes"
         placeholder="Notes"
         value={formData.notes}
         onChange={handleChange}
       />
+      </div>
 
-      <button disabled={submitting} type="submit">
+      <div className="form-actions">
+      <button className="form-submit" disabled={submitting} type="submit">
         {editingApplication ? "Save Changes" : "Add Application"}
       </button>
 
       {editingApplication && (
-        <button type="button" onClick={onCancel} disabled={submitting}>
+        <button className="form-cancel" type="button" onClick={onCancel} disabled={submitting}>
           Cancel
         </button>
       )}
+      </div>
 
       {error && <p>{error}</p>}
     </form>
