@@ -23,7 +23,7 @@ export default function LoginPage() {
       setSubmitting(true);
       const res = await api("/api/auth/login", {
         method: "POST",
-        body: { email, password },
+        body: { email: email.trim(), password },
       });
       login(res.token, res.user);
       navigate("/dashboard");
