@@ -36,6 +36,29 @@ function getFormData(application) {
   };
 }
 
+function validateFormData(formData) {
+  const company = formData.company.trim();
+  const position = formData.position.trim();
+  const salaryMin = formData.salary_min === "" ? null : Number(formData.salary_min);
+  const salaryMax = formData.salary_max === "" ? null : Number(formData.salary_max);
+
+  if (!company || !position) return "Company and position are required.";
+  if (company.length > 150 || position.length > 150) return "Company and position must be 150 characters or fewer.";
+  if (salaryMin !== null && (!Number.isInteger(salaryMin) || salaryMin < 0)) return "Minimum salary must be a non-negative whole number.";
+  if (salaryMax !== null && (!Number.isInteger(salaryMax) || salaryMax < 0)) return "Maximum salary must be a non-negative whole number.";
+  if (salaryMin !== null && salaryMax !== null && salaryMin > salaryMax) return "Minimum salary cannot exceed maximum salary.";
+  if (formData.source.length > 50) return "Source must be 50 characters or fewer.";
+  if (formData.job_url) {
+    try {
+      const url = new URL(formData.job_url);
+      if (!["http:", "https:"].includes(url.protocol)) return "Job URL must use http or https.";
+    } catch {
+      return "Please enter a valid job URL.";
+    }
+  }
+  return null;
+}
+
 export default function ApplicationForm({
   editingApplication,
   onCreated,
@@ -59,8 +82,13 @@ export default function ApplicationForm({
   async function handleSubmit(e) {
     e.preventDefault();
     try {
-      setSubmitting(true);
       setError(null);
+      const validationError = validateFormData(formData);
+      if (validationError) {
+        setError(validationError);
+        return;
+      }
+      setSubmitting(true);
       const res = await api(
         editingApplication
           ? `/api/applications/${editingApplication.id}`
@@ -68,7 +96,9 @@ export default function ApplicationForm({
         {
           method: editingApplication ? "PUT" : "POST",
           body: {
-            ...formData,
+          ...formData,
+          company: formData.company.trim(),
+          position: formData.position.trim(),
             salary_min: formData.salary_min || null,
             salary_max: formData.salary_max || null,
             work_setup: formData.work_setup || null,
@@ -101,6 +131,7 @@ export default function ApplicationForm({
         type="text"
         name="company"
         placeholder="Company"
+        maxLength={150}
         value={formData.company}
         onChange={handleChange}
         required
@@ -114,6 +145,7 @@ export default function ApplicationForm({
         type="text"
         name="position"
         placeholder="Position"
+        maxLength={150}
         value={formData.position}
         onChange={handleChange}
         required
@@ -133,24 +165,28 @@ export default function ApplicationForm({
 
       <div className="form-grid">
       <div className="form-field">
-        <label htmlFor="salary_min">Minimum salary</label>
+        <label htmlFor="salary_min">Minimum salary (₱)</label>
       <input
         id="salary_min"
         type="number"
         name="salary_min"
-        placeholder="Minimum salary"
+        placeholder="e.g. 30000"
+        min="0"
+        step="1"
         value={formData.salary_min}
         onChange={handleChange}
       />
       </div>
 
       <div className="form-field">
-        <label htmlFor="salary_max">Maximum salary</label>
+        <label htmlFor="salary_max">Maximum salary (₱)</label>
       <input
         id="salary_max"
         type="number"
         name="salary_max"
-        placeholder="Maximum salary"
+        placeholder="e.g. 50000"
+        min="0"
+        step="1"
         value={formData.salary_max}
         onChange={handleChange}
       />
@@ -179,6 +215,7 @@ export default function ApplicationForm({
         type="text"
         name="source"
         placeholder="Source"
+        maxLength={50}
         value={formData.source}
         onChange={handleChange}
       />
@@ -191,6 +228,7 @@ export default function ApplicationForm({
         type="url"
         name="job_url"
         placeholder="Job URL"
+        maxLength={500}
         value={formData.job_url}
         onChange={handleChange}
       />

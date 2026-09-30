@@ -40,9 +40,12 @@ export default function Dashboard() {
 
   function formatSalary(value) {
     if (value === null || value === undefined || value === "") return null;
-    return new Intl.NumberFormat("en", { maximumFractionDigits: 0 }).format(
-      value,
-    );
+    return new Intl.NumberFormat("en-PH", {
+      style: "currency",
+      currency: "PHP",
+      currencyDisplay: "symbol",
+      maximumFractionDigits: 0,
+    }).format(value);
   }
 
   function workSetupLabel(value) {

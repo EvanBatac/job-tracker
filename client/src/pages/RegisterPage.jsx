@@ -72,6 +72,7 @@ function PasswordField({
   value,
   onChange,
   type,
+  minLength,
   showPassword,
   onToggle,
 }) {
@@ -84,6 +85,7 @@ function PasswordField({
           id={id}
           name={id}
           type={type}
+          minLength={minLength}
           placeholder={placeholder}
           autoComplete="new-password"
           value={value}
@@ -132,6 +134,20 @@ export default function RegisterPage() {
   async function handleSubmit(e) {
     e.preventDefault();
     setError(null);
+    const normalizedName = name.trim();
+    const normalizedEmail = email.trim().toLowerCase();
+    if (normalizedName.length < 2 || normalizedName.length > 100) {
+      setError("Name must be between 2 and 100 characters.");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      setError("Please provide a valid email address.");
+      return;
+    }
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
     if (password !== confirmPassword) {
       setError("Passwords do not match");
       return;
@@ -141,13 +157,15 @@ export default function RegisterPage() {
       setIsSubmitting(true);
       const res = await api("/api/auth/register", {
         method: "POST",
-        body: { name, email, password },
+        body: { name: normalizedName, email: normalizedEmail, password },
       });
       if (res.token) {
         login(res.token, res.user);
         navigate("/dashboard");
       } else {
-        setError("Registration succeeded, but no session token was returned. Please sign in.");
+        setError(
+          "Registration succeeded, but no session token was returned. Please sign in.",
+        );
       }
     } catch (err) {
       setError(err.message);
@@ -212,6 +230,7 @@ export default function RegisterPage() {
                   name="name"
                   type="text"
                   placeholder="Alex Morgan"
+                  maxLength={100}
                   autoComplete="name"
                 />
               </div>
@@ -229,6 +248,7 @@ export default function RegisterPage() {
                   name="email"
                   type="email"
                   placeholder="you@example.com"
+                  maxLength={255}
                   autoComplete="email"
                 />
               </div>
@@ -240,6 +260,7 @@ export default function RegisterPage() {
               placeholder="Create a password"
               value={password}
               type={showPassword ? "text" : "password"}
+              minLength={8}
               showPassword={showPassword}
               onToggle={() => setShowPassword((prev) => !prev)}
               onChange={(e) => setPassword(e.target.value)}
@@ -250,6 +271,7 @@ export default function RegisterPage() {
               placeholder="Repeat your password"
               value={confirmPassword}
               type={showConfirmPassword ? "text" : "password"}
+              minLength={8}
               showPassword={showConfirmPassword}
               onToggle={() => setShowConfirmPassword((prev) => !prev)}
               onChange={(e) => setConfirmPassword(e.target.value)}
@@ -263,7 +285,11 @@ export default function RegisterPage() {
               </span>
             </label>
 
-            {error && <p className="form-error" role="alert">{error}</p>}
+            {error && (
+              <p className="form-error" role="alert">
+                {error}
+              </p>
+            )}
 
             <button
               className="submit-button"
