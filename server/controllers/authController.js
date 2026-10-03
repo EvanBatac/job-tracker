@@ -4,14 +4,28 @@ import pool from "../config/db.js";
 export const register = async (req, res, next) => {
   try {
     const { name, email, password } = req.body;
+    const normalizedName = name?.trim();
+    const normalizedEmail = email?.trim().toLowerCase();
 
-    if (!name || !email || !password) {
+    if (!normalizedName || !normalizedEmail || !password) {
       return res.status(400).json({
         success: false,
         message: "Name, email, and password are required",
       });
     }
-    if (password.length < 6) {
+    if (normalizedName.length < 2 || normalizedName.length > 100) {
+      return res.status(400).json({
+        success: false,
+        message: "Name must be between 2 and 100 characters",
+      });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please provide a valid email address",
+      });
+    }
+    if (password.length < 8) {
       return res.status(400).json({
         success: false,
         message: "Password too short",
@@ -20,7 +34,7 @@ export const register = async (req, res, next) => {
     const hashed = await bcrypt.hash(password, 10);
 
     const [rows] = await pool.query("SELECT * FROM users WHERE email = ?", [
-      email,
+      normalizedEmail,
     ]);
 
     if (rows.length > 0) {
@@ -31,7 +45,7 @@ export const register = async (req, res, next) => {
     }
     const [result] = await pool.query(
       "INSERT INTO users (name, email, password_hash) VALUES (? ,?, ?)",
-      [name, email, hashed],
+      [normalizedName, normalizedEmail, hashed],
     );
     const token = jwt.sign({ id: result.insertId }, process.env.JWT_SECRET, {
       expiresIn: process.env.JWT_EXPIRES_IN,
@@ -43,8 +57,8 @@ export const register = async (req, res, next) => {
       token,
       user: {
         id: result.insertId,
-        name,
-        email,
+        name: normalizedName,
+        email: normalizedEmail,
       },
     });
   } catch (error) {
@@ -111,7 +125,7 @@ export const getMe = async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      data: rows[0],
+      user: rows[0],
     });
   } catch (error) {
     next(error);

@@ -1,4 +1,37 @@
 import pool from "../config/db.js";
+
+const allowedStatuses = ["wishlist", "applied", "interview", "offer", "rejected"];
+const allowedWorkSetups = ["onsite", "hybrid", "wfh"];
+
+function validateApplicationInput(input) {
+  const company = input.company?.trim();
+  const position = input.position?.trim();
+  const status = input.status ?? "wishlist";
+  const workSetup = input.work_setup ?? null;
+  const salaryMin = input.salary_min === null || input.salary_min === "" ? null : Number(input.salary_min);
+  const salaryMax = input.salary_max === null || input.salary_max === "" ? null : Number(input.salary_max);
+
+  if (!company || !position) return "Company and position are required";
+  if (company.length > 150 || position.length > 150) return "Company and position must be 150 characters or fewer";
+  if (!allowedStatuses.includes(status)) return "Invalid status";
+  if (workSetup !== null && !allowedWorkSetups.includes(workSetup)) return "Invalid work setup";
+  if (salaryMin !== null && (!Number.isInteger(salaryMin) || salaryMin < 0)) return "Minimum salary must be a non-negative whole number";
+  if (salaryMax !== null && (!Number.isInteger(salaryMax) || salaryMax < 0)) return "Maximum salary must be a non-negative whole number";
+  if (salaryMin !== null && salaryMax !== null && salaryMin > salaryMax) return "Minimum salary cannot exceed maximum salary";
+  if (input.source && input.source.length > 50) return "Source must be 50 characters or fewer";
+  if (input.job_url && input.job_url.length > 500) return "Job URL must be 500 characters or fewer";
+  if (input.job_url) {
+    try {
+      const url = new URL(input.job_url);
+      if (!["http:", "https:"].includes(url.protocol)) return "Job URL must use http or https";
+    } catch {
+      return "Please enter a valid job URL";
+    }
+  }
+  if (input.date_applied && !/^\d{4}-\d{2}-\d{2}$/.test(input.date_applied)) return "Date applied must be a valid date";
+  return null;
+}
+
 export const createApplication = async (req, res, next) => {
   try {
     const {
@@ -13,10 +46,11 @@ export const createApplication = async (req, res, next) => {
       date_applied,
       notes,
     } = req.body;
-    if (!company || !position) {
+    const validationError = validateApplicationInput(req.body);
+    if (validationError) {
       return res.status(400).json({
         success: false,
-        message: "Company and position are required",
+        message: validationError,
       });
     }
     const [result] = await pool.query(
@@ -81,10 +115,11 @@ export const updateApplication = async (req, res, next) => {
       date_applied,
       notes,
     } = req.body;
-    if (!company || !position) {
+    const validationError = validateApplicationInput(req.body);
+    if (validationError) {
       return res.status(400).json({
         success: false,
-        message: "Company and position are required",
+        message: validationError,
       });
     }
     const [result] = await pool.query(
@@ -128,14 +163,7 @@ export const updateStatus = async (req, res, next) => {
     const id = req.params.id;
     const { status } = req.body;
 
-    const allowedStatus = [
-      "wishlist",
-      "applied",
-      "interview",
-      "offer",
-      "rejected",
-    ];
-    if (!status || !allowedStatus.includes(status)) {
+    if (!status || !allowedStatuses.includes(status)) {
       return res.status(400).json({
         success: false,
         message: "Invalid status",
