@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api/client.js";
 import { useAuth } from "../context/useAuth.js";
@@ -126,10 +126,21 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState(null);
+  const [toast, setToast] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { login } = useAuth();
   const navigate = useNavigate();
+
+  function showToast(message) {
+    setToast({ message });
+  }
+
+  useEffect(() => {
+    if (!toast) return undefined;
+    const timeout = setTimeout(() => setToast(null), 3500);
+    return () => clearTimeout(timeout);
+  }, [toast]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -137,19 +148,27 @@ export default function RegisterPage() {
     const normalizedName = name.trim();
     const normalizedEmail = email.trim().toLowerCase();
     if (normalizedName.length < 2 || normalizedName.length > 100) {
-      setError("Name must be between 2 and 100 characters.");
+      const message = "Name must be between 2 and 100 characters.";
+      setError(message);
+      showToast(message);
       return;
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      setError("Please provide a valid email address.");
+      const message = "Please provide a valid email address.";
+      setError(message);
+      showToast(message);
       return;
     }
     if (password.length < 8) {
-      setError("Password must be at least 8 characters.");
+      const message = "Password must be at least 8 characters.";
+      setError(message);
+      showToast(message);
       return;
     }
     if (password !== confirmPassword) {
-      setError("Passwords do not match");
+      const message = "Passwords do not match.";
+      setError(message);
+      showToast(message);
       return;
     }
 
@@ -169,6 +188,7 @@ export default function RegisterPage() {
       }
     } catch (err) {
       setError(err.message);
+      showToast(err.message);
     } finally {
       setIsSubmitting(false);
     }
@@ -325,6 +345,7 @@ export default function RegisterPage() {
           </div>
         </div>
       </section>
+      {toast && <div className="toast toast-error" role="status"><span>!</span>{toast.message}<button onClick={() => setToast(null)} aria-label="Dismiss notification">×</button></div>}
     </main>
   );
 }

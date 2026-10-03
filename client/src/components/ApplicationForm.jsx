@@ -64,6 +64,7 @@ export default function ApplicationForm({
   onCreated,
   onUpdated,
   onCancel,
+  onValidationError,
 }) {
   const [formData, setFormData] = useState(() =>
     getFormData(editingApplication),
@@ -86,6 +87,7 @@ export default function ApplicationForm({
       const validationError = validateFormData(formData);
       if (validationError) {
         setError(validationError);
+        onValidationError?.(validationError);
         return;
       }
       setSubmitting(true);
@@ -118,6 +120,7 @@ export default function ApplicationForm({
       }
     } catch (err) {
       setError(err.message);
+      onValidationError?.(err.message);
     } finally {
       setSubmitting(false);
     }

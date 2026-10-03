@@ -325,6 +325,7 @@ export default function Dashboard() {
             onCreated={handleCreated}
             onUpdated={handleUpdated}
             onCancel={() => setEditingApplication(null)}
+            onValidationError={(message) => showToast(message, "error")}
           />
         </aside>
       </div>
